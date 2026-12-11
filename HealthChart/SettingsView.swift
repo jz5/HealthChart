@@ -141,6 +141,7 @@ enum DummyDataSeeder {
             .heartRate, .restingHeartRate,
             .bloodPressureSystolic, .bloodPressureDiastolic,
             .uvExposure,
+            .dietaryEnergyConsumed, .dietaryWater, .dietaryCaffeine,
         ]
         let types = Set(identifiers.compactMap { HKQuantityType.quantityType(forIdentifier: $0) })
         try await store.requestAuthorization(toShare: types, read: [])
@@ -179,6 +180,9 @@ enum DummyDataSeeder {
             add(.heartRate, bpm, 120 + .random(in: -15...25), evening)
             add(.bloodPressureSystolic, .millimeterOfMercury(), (118 + 12 * past + .random(in: -8...8)).rounded(), noon)
             add(.bloodPressureDiastolic, .millimeterOfMercury(), (76 + 7 * past + .random(in: -6...6)).rounded(), noon)
+            add(.dietaryEnergyConsumed, .kilocalorie(), 1900 + .random(in: -300...300), noon)
+            add(.dietaryWater, .literUnit(with: .milli), 1800 + .random(in: -400...400), noon)
+            add(.dietaryCaffeine, .gramUnit(with: .milli), 150 + .random(in: -80...80), noon)
         }
 
         // 「データが1ヶ月だけ」の表示確認用(範囲スライダーの縮退ケース)

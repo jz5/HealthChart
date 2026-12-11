@@ -513,3 +513,12 @@ struct YearSummaryBuilderTests {
         #expect(abs(YearSummaryBuilder.fujiClimbs(meters: 3776) - 1) < 0.0001)
     }
 }
+
+extension YearSummaryBuilderTests {
+
+    @Test func 追加の換算() {
+        #expect(YearSummaryBuilder.riceBowls(kcal: 700_000) == 2800)
+        #expect(YearSummaryBuilder.bathtubs(liters: 600) == 3)
+        #expect(YearSummaryBuilder.coffeeCups(mg: 9_500) == 100)
+    }
+}

@@ -77,6 +77,21 @@ enum YearSummaryBuilder {
     static func fujiClimbs(meters: Double) -> Double {
         meters / 3776
     }
+
+    /// 摂取カロリー(kcal) → ごはん茶碗(約250kcal)の杯数
+    static func riceBowls(kcal: Double) -> Int {
+        Int(kcal / 250)
+    }
+
+    /// 水分(L) → お風呂の浴槽(約200L)の杯数
+    static func bathtubs(liters: Double) -> Double {
+        liters / 200
+    }
+
+    /// カフェイン(mg) → コーヒー(1杯約95mg)の杯数
+    static func coffeeCups(mg: Double) -> Int {
+        Int(mg / 95)
+    }
 }
 
 struct YearSummaryView: View {
@@ -224,28 +239,59 @@ struct YearSummaryView: View {
             items.first { $0.type == type }
         }
 
-        // (集計する項目, カードを作る関数)
+        // (集計する項目, カードを作る関数)。表示順もこの順
         let builders: [(HKQuantityTypeIdentifier, (HealthItem, [MonthlyStat]) -> YearAchievement?)] = [
             (.stepCount, stepsCard),
             (.distanceWalkingRunning, distanceCard),
             (.activeEnergyBurned, energyCard),
             (.appleExerciseTime, exerciseCard),
             (.flightsClimbed, flightsCard),
+            (.distanceCycling, cyclingCard),
+            (.distanceSwimming, swimmingCard),
+            (.dietaryEnergyConsumed, dietaryEnergyCard),
+            (.dietaryWater, waterCard),
+            (.dietaryCaffeine, caffeineCard),
             (.bodyMass, bodyMassCard),
             (.bodyFatPercentage, bodyFatCard),
             (.restingHeartRate, restingHeartRateCard),
-            (.vo2Max, vo2MaxCard),
         ]
 
+        let totalSteps = builders.count + 2 // +血圧 +VO2max
         var result: [YearAchievement] = []
-        for (index, builder) in builders.enumerated() {
+        var done = 0
+        func step() {
+            done += 1
+            loadProgress = Double(done) / Double(totalSteps)
+        }
+
+        for builder in builders {
+            defer { step() }
             guard let healthItem = item(builder.0) else { continue }
             let stats = await HealthStatsService.shared.monthlyStats(for: healthItem, startYear: startYear)
             if let achievement = builder.1(healthItem, stats) {
                 result.append(achievement)
             }
-            loadProgress = Double(index + 1) / Double(builders.count)
         }
+
+        // 血圧は2項目(最高/最低)をまとめて1枚にする
+        if let systolicItem = item(.bloodPressureSystolic),
+           let diastolicItem = item(.bloodPressureDiastolic) {
+            let systolicStats = await HealthStatsService.shared.monthlyStats(for: systolicItem, startYear: startYear)
+            let diastolicStats = await HealthStatsService.shared.monthlyStats(for: diastolicItem, startYear: startYear)
+            if let achievement = bloodPressureCard(systolicItem, systolicStats, diastolicStats) {
+                result.append(achievement)
+            }
+        }
+        step()
+
+        if let vo2Item = item(.vo2Max) {
+            let stats = await HealthStatsService.shared.monthlyStats(for: vo2Item, startYear: startYear)
+            if let achievement = vo2MaxCard(vo2Item, stats) {
+                result.append(achievement)
+            }
+        }
+        step()
+
         return result
     }
 
@@ -312,6 +358,84 @@ struct YearSummaryView: View {
         appendYearOverYear(&details, stats: stats, current: summary.total)
         return YearAchievement(icon: item.image, color: item.color, title: item.title,
                                headline: "年間 \(formatValue(summary.total, "%.0f")) 階",
+                               details: details)
+    }
+
+    private func cyclingCard(_ item: HealthItem, _ stats: [MonthlyStat]) -> YearAchievement? {
+        guard let summary = YearSummaryBuilder.cumulativeSummary(stats, year: year) else { return nil }
+        var details = ["乗った日の平均 \(formatValue(summary.dailyAverage, "%.1f")) km"]
+        appendYearOverYear(&details, stats: stats, current: summary.total)
+        return YearAchievement(icon: item.image, color: item.color, title: item.title,
+                               headline: "年間 \(formatValue(summary.total, "%.0f")) km",
+                               details: details)
+    }
+
+    private func swimmingCard(_ item: HealthItem, _ stats: [MonthlyStat]) -> YearAchievement? {
+        guard let summary = YearSummaryBuilder.cumulativeSummary(stats, year: year) else { return nil }
+        let headline = summary.total >= 1000
+            ? "年間 \(formatValue(summary.total / 1000, "%.1f")) km"
+            : "年間 \(formatValue(summary.total, "%.0f")) m"
+        var details = ["泳いだ日の平均 \(formatValue(summary.dailyAverage, "%.0f")) m"]
+        appendYearOverYear(&details, stats: stats, current: summary.total)
+        return YearAchievement(icon: item.image, color: item.color, title: item.title,
+                               headline: headline,
+                               details: details)
+    }
+
+    private func dietaryEnergyCard(_ item: HealthItem, _ stats: [MonthlyStat]) -> YearAchievement? {
+        guard let summary = YearSummaryBuilder.cumulativeSummary(stats, year: year) else { return nil }
+        var details = ["1日平均 \(formatValue(summary.dailyAverage, "%.0f")) kcal"]
+        let bowls = YearSummaryBuilder.riceBowls(kcal: summary.total)
+        if bowls >= 1 {
+            details.append("ごはん茶碗 約\(formatValue(Double(bowls), "%.0f"))杯分です")
+        }
+        appendYearOverYear(&details, stats: stats, current: summary.total)
+        return YearAchievement(icon: item.image, color: item.color, title: item.title,
+                               headline: "年間 \(formatValue(summary.total, "%.0f")) kcal",
+                               details: details)
+    }
+
+    private func waterCard(_ item: HealthItem, _ stats: [MonthlyStat]) -> YearAchievement? {
+        guard let summary = YearSummaryBuilder.cumulativeSummary(stats, year: year) else { return nil }
+        let liters = summary.total / 1000
+        var details = ["1日平均 \(formatValue(summary.dailyAverage, "%.0f")) mL"]
+        let bathtubs = YearSummaryBuilder.bathtubs(liters: liters)
+        if bathtubs >= 1 {
+            details.append("お風呂の浴槽 約\(formatValue(bathtubs, "%.1f"))杯分です")
+        }
+        appendYearOverYear(&details, stats: stats, current: summary.total)
+        return YearAchievement(icon: item.image, color: item.color, title: item.title,
+                               headline: "年間 \(formatValue(liters, "%.0f")) L",
+                               details: details)
+    }
+
+    private func caffeineCard(_ item: HealthItem, _ stats: [MonthlyStat]) -> YearAchievement? {
+        guard let summary = YearSummaryBuilder.cumulativeSummary(stats, year: year) else { return nil }
+        var details = ["1日平均 \(formatValue(summary.dailyAverage, "%.0f")) mg"]
+        let cups = YearSummaryBuilder.coffeeCups(mg: summary.total)
+        if cups >= 1 {
+            details.append("コーヒー約\(formatValue(Double(cups), "%.0f"))杯分のカフェインです")
+        }
+        appendYearOverYear(&details, stats: stats, current: summary.total)
+        return YearAchievement(icon: item.image, color: item.color, title: item.title,
+                               headline: "年間 \(formatValue(summary.total, "%.0f")) mg",
+                               details: details)
+    }
+
+    private func bloodPressureCard(_ item: HealthItem,
+                                   _ systolicStats: [MonthlyStat],
+                                   _ diastolicStats: [MonthlyStat]) -> YearAchievement? {
+        guard let systolic = YearSummaryBuilder.discreteSummary(systolicStats, year: year),
+              let diastolic = YearSummaryBuilder.discreteSummary(diastolicStats, year: year) else { return nil }
+        var details: [String] = []
+        if let prevSystolic = YearSummaryBuilder.discreteSummary(systolicStats, year: year - 1),
+           let prevDiastolic = YearSummaryBuilder.discreteSummary(diastolicStats, year: year - 1) {
+            details.append(String(format: "前年の平均から %+.1f / %+.1f mmHg",
+                                  systolic.mean - prevSystolic.mean,
+                                  diastolic.mean - prevDiastolic.mean))
+        }
+        return YearAchievement(icon: item.image, color: item.color, title: item.title,
+                               headline: "平均 \(formatValue(systolic.mean, "%.0f")) / \(formatValue(diastolic.mean, "%.0f")) mmHg",
                                details: details)
     }
 
