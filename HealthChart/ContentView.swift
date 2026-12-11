@@ -42,6 +42,17 @@ struct ContentView: View {
                     }
                     Section("分析") {
                         NavigationLink {
+                            YearSummaryView()
+                        } label: {
+                            HStack {
+                                Image(systemName: "trophy.fill")
+                                    .foregroundColor(.orange)
+                                Text("1年の成果")
+                                    .foregroundColor(.orange)
+                                    .fontWeight(.semibold)
+                            }
+                        }
+                        NavigationLink {
                             ComparisonChartView()
                         } label: {
                             HStack {

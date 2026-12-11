@@ -11,6 +11,7 @@
 		4251563429AA56C800627B25 /* BarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4251563329AA56C800627B25 /* BarChartView.swift */; };
 		4251563629ACC85A00627B25 /* LicensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4251563529ACC85A00627B25 /* LicensesView.swift */; };
 		4251563829B2AF6700627B25 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4251563729B2AF6700627B25 /* SettingsView.swift */; };
+		42AA120226FD120226FD1202 /* YearSummaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42AA120126FD120126FD1201 /* YearSummaryView.swift */; };
 		4264A8D329A7169300AB09E6 /* LayoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4264A8D229A7169300AB09E6 /* LayoutView.swift */; };
 		4264A8D829A778CE00AB09E6 /* LineChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4264A8D729A778CE00AB09E6 /* LineChartView.swift */; };
 		4264A8DA29A77CC600AB09E6 /* Health.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4264A8D929A77CC600AB09E6 /* Health.swift */; };
@@ -46,6 +47,7 @@
 		4251563329AA56C800627B25 /* BarChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartView.swift; sourceTree = "<group>"; };
 		4251563529ACC85A00627B25 /* LicensesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicensesView.swift; sourceTree = "<group>"; };
 		4251563729B2AF6700627B25 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		42AA120126FD120126FD1201 /* YearSummaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearSummaryView.swift; sourceTree = "<group>"; };
 		4264A8D229A7169300AB09E6 /* LayoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutView.swift; sourceTree = "<group>"; };
 		4264A8D629A7404900AB09E6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4264A8D729A778CE00AB09E6 /* LineChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineChartView.swift; sourceTree = "<group>"; };
@@ -120,6 +122,7 @@
 				4264A8D729A778CE00AB09E6 /* LineChartView.swift */,
 				42683E4229B2BB0000D93BB9 /* AuthorizationView.swift */,
 				4251563729B2AF6700627B25 /* SettingsView.swift */,
+				42AA120126FD120126FD1201 /* YearSummaryView.swift */,
 				4251563529ACC85A00627B25 /* LicensesView.swift */,
 				42C7439029A53B9C00B1893C /* SampleView.swift */,
 				42D84E5F299F607D00153011 /* Assets.xcassets */,
@@ -259,6 +262,7 @@
 				42683E4329B2BB0000D93BB9 /* AuthorizationView.swift in Sources */,
 				4251563429AA56C800627B25 /* BarChartView.swift in Sources */,
 				4251563829B2AF6700627B25 /* SettingsView.swift in Sources */,
+				42AA120226FD120226FD1202 /* YearSummaryView.swift in Sources */,
 				42C5C9F729B6C27800DB7A3B /* RangeChartView.swift in Sources */,
 				4264A8D329A7169300AB09E6 /* LayoutView.swift in Sources */,
 				4251563229AA544300627B25 /* Color.swift in Sources */,

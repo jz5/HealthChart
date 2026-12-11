@@ -449,3 +449,67 @@ struct ClampSegmentTests {
         #expect(ChartAnalysis.clampSegmentToNonNegative(start: dv(0, -10), end: dv(10, -5)).isEmpty)
     }
 }
+
+// MARK: - 1年の成果
+
+struct YearSummaryBuilderTests {
+
+    private func cumulative(_ year: Int, _ month: Int, sum: Double, days: Int) -> MonthlyStat {
+        var stat = MonthlyStat(year: year, month: month)
+        stat.sum = sum
+        stat.dayCount = days
+        return stat
+    }
+
+    private func discrete(_ year: Int, _ month: Int, average: Double, min: Double? = nil, max: Double? = nil) -> MonthlyStat {
+        var stat = MonthlyStat(year: year, month: month)
+        stat.average = average
+        stat.minValue = min ?? average
+        stat.maxValue = max ?? average
+        return stat
+    }
+
+    @Test func 累積は対象年だけを合計する() {
+        let stats = [
+            cumulative(2025, 12, sum: 999, days: 31),
+            cumulative(2026, 1, sum: 310_000, days: 31),  // 1日平均 10,000
+            cumulative(2026, 2, sum: 252_000, days: 28),  // 1日平均 9,000
+        ]
+        let summary = YearSummaryBuilder.cumulativeSummary(stats, year: 2026)
+        #expect(summary?.total == 562_000)
+        #expect(summary?.dailyAverage == 562_000.0 / 59.0)
+        #expect(summary?.bestMonth?.month == 1)
+    }
+
+    @Test func 累積は記録がない年はnil() {
+        let stats = [cumulative(2025, 1, sum: 100, days: 10)]
+        #expect(YearSummaryBuilder.cumulativeSummary(stats, year: 2026) == nil)
+    }
+
+    @Test func 離散は年初と年末の平均を返す() {
+        let stats = [
+            discrete(2026, 2, average: 63.5, min: 63.0, max: 64.0),
+            discrete(2026, 11, average: 59.0, min: 58.5, max: 59.5),
+            discrete(2026, 6, average: 61.0, min: 60.5, max: 61.5),
+        ]
+        let summary = YearSummaryBuilder.discreteSummary(stats, year: 2026)
+        #expect(summary?.first == 63.5)
+        #expect(summary?.last == 59.0)
+        #expect(summary?.min == 58.5)
+        #expect(summary?.max == 64.0)
+        #expect(abs((summary?.mean ?? 0) - (63.5 + 59.0 + 61.0) / 3) < 0.0001)
+    }
+
+    @Test func 前年比() {
+        #expect(YearSummaryBuilder.changePercent(current: 110, previous: 100) == 10)
+        #expect(YearSummaryBuilder.changePercent(current: 90, previous: 100) == -10)
+        #expect(YearSummaryBuilder.changePercent(current: 100, previous: 0) == nil)
+    }
+
+    @Test func 換算() {
+        #expect(YearSummaryBuilder.marathons(km: 2000) == 47)
+        #expect(YearSummaryBuilder.riceBalls(kcal: 180_000) == 1000)
+        #expect(YearSummaryBuilder.climbedMeters(floors: 1000) == 3000)
+        #expect(abs(YearSummaryBuilder.fujiClimbs(meters: 3776) - 1) < 0.0001)
+    }
+}
